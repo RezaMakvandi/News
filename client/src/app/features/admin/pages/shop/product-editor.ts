@@ -154,7 +154,17 @@ import { finalPrice } from '../../../../core/utils/shop';
                   />
                 </div>
               </div>
-              <div class="text-sm text-muted" style="margin-top:var(--space-2)">
+              <label class="switch" style="margin-bottom:var(--space-3)">
+                 <input
+                   type="checkbox"
+                   [(ngModel)]="form.isAmazing"
+                   name="isAmazing"
+                   [disabled]="form.discountPercent <= 0"
+                 />
+                 <span class="track"></span>
+                 نمایش بعنوان شگفت انگیز
+               </label>
+               <div class="text-sm text-muted" style="margin-top:var(--space-2)">
                 قیمت نهایی:
                 <strong style="color:var(--accent)"
                   >{{ finalPriceValue() | faNumber }} تومان</strong
@@ -298,11 +308,6 @@ import { finalPrice } from '../../../../core/utils/shop';
                   <option value="archived">بایگانی</option>
                 </select>
               </div>
-              <label class="switch" style="margin-bottom:var(--space-3)">
-                <input type="checkbox" [(ngModel)]="form.isAmazing" name="isAmazing" />
-                <span class="track"></span>
-                نمایش بهعنوان شگفت انگیز
-              </label>
               <label class="switch">
                 <input type="checkbox" [(ngModel)]="form.isNewArrival" name="isNewArrival" />
                 <span class="track"></span>
@@ -549,11 +554,13 @@ export class ProductEditorPage {
     if (price <= 0) {
       this.form.salePrice = 0;
       this.form.discountPercent = 0;
+      this.form.isAmazing = false;
       return;
     }
     if (value > price) value = price;
     this.form.salePrice = Math.round(price - value);
     this.form.discountPercent = Number(((value / price) * 100).toFixed(2));
+    if (value <= 0) this.form.isAmazing = false;
   }
 
   protected onPriceChange(): void {
@@ -562,6 +569,7 @@ export class ProductEditorPage {
     if (price <= 0) {
       this.form.salePrice = 0;
       this.form.discountPercent = 0;
+      this.form.isAmazing = false;
       return;
     }
     if (this.form.discountPercent > 0) {
@@ -574,6 +582,7 @@ export class ProductEditorPage {
       } else if (salePrice >= price) {
         this.form.salePrice = 0;
         this.form.discountPercent = 0;
+        this.form.isAmazing = false;
       }
     }
   }
@@ -600,10 +609,12 @@ export class ProductEditorPage {
     if (price <= 0) {
       this.form.salePrice = 0;
       this.form.discountPercent = 0;
+      this.form.isAmazing = false;
       return;
     }
     if (discount <= 0) {
       this.form.salePrice = 0;
+      this.form.isAmazing = false;
       return;
     }
     this.form.salePrice = Math.round(price * (1 - discount / 100));
@@ -833,7 +844,10 @@ function toForm(product: ProductWithRefs): ProductForm {
     variants: product.variants ?? [],
     specs: product.specs ?? [],
     status: (product.status as ProductForm['status']) ?? 'draft',
-    isAmazing: Boolean(product.isAmazing),
+    isAmazing:
+      Boolean(product.isAmazing) &&
+      ((product.discountPercent ?? 0) > 0 ||
+        ((product.salePrice ?? 0) > 0 && (product.salePrice ?? 0) < (product.price ?? 0))),
     isNewArrival: Boolean(product.isNewArrival),
     warranty: product.warranty ?? '',
     shippingNote: product.shippingNote ?? '',
