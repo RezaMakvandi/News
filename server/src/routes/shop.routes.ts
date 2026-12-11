@@ -14,6 +14,7 @@ import {
   isNonEmpty,
   maxLength,
   minLength,
+  numberInRange,
   validateBody,
 } from "../middleware/validate.js";
 
@@ -58,7 +59,11 @@ router.post(
     {
       rating:
         [
-          isNonEmpty,
+          numberInRange(
+            1,
+            5,
+            "امتیاز",
+          ),
         ],
       comment:
         [

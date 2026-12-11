@@ -58,6 +58,6 @@ export const commentRoutes = Router();
 commentRoutes.post(
   '/:id/vote',
   publicWriteLimiter,
-  validateBody({ type: [isIn(['like', 'dislike'])] }),
+  validateBody({ type: [isIn(['like', 'dislike'], 'نوع رأی')] }),
     articleController.voteComment,
 );

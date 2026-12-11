@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../../../../shared/components/icon/icon';
@@ -170,7 +170,7 @@ import {
               <select
                 class="select"
                 style="width:170px"
-                [ngModel]="sort()"
+                [ngModel]="sortValue()"
                 (ngModelChange)="setSort($event)"
               >
                 @for (option of sortOptions; track option.value) {
@@ -191,7 +191,7 @@ import {
 
             <div class="row" style="justify-content: center; margin-top: var(--space-6)">
               <app-pagination
-                [page]="page()"
+                [page]="currentPage()"
                 [totalPages]="totalPages()"
                 (pageChange)="goToPage($event)"
               />
@@ -218,6 +218,7 @@ export class ProductListPage {
   readonly q = input('');
   readonly sort = input('newest');
   readonly onSale = input<string | boolean>('');
+  readonly page = input('1');
 
   private readonly shop = inject(ShopService);
   private readonly cart = inject(CartService);
@@ -229,7 +230,7 @@ export class ProductListPage {
   protected readonly categories = signal<ProductCategory[]>([]);
   protected readonly brands = signal<(BrandRef & { productsCount?: number })[]>([]);
   protected readonly loading = signal(true);
-  protected readonly page = signal(1);
+  protected readonly currentPage = signal(1);
   protected readonly total = signal(0);
   protected readonly totalPages = signal(1);
 
@@ -270,8 +271,9 @@ export class ProductListPage {
       this.searchTerm = this.q() || '';
       this.sortValue.set(this.sort() || 'newest');
       this.onSaleFilter.set(this.onSale() === true || this.onSale() === 'true');
-      this.page.set(1);
-      this.load();
+      const requestedPage = Number(this.page() || '1') || 1;
+      this.currentPage.set(requestedPage > 0 ? requestedPage : 1);
+      untracked(() => this.load());
     });
   }
 
@@ -291,7 +293,8 @@ export class ProductListPage {
   }
 
   protected setSort(value: string): void {
-    this.navigate({ sort: value });
+    this.sortValue.set(value);
+    this.navigate({ sort: value, page: undefined });
   }
 
   protected applySearch(): void {
@@ -299,19 +302,19 @@ export class ProductListPage {
   }
 
   protected applyPrice(): void {
-    this.page.set(1);
+    this.currentPage.set(1);
     this.load();
   }
 
   protected toggleInStock(): void {
     this.inStock.update((value) => !value);
-    this.page.set(1);
+    this.currentPage.set(1);
     this.load();
   }
 
   protected toggleOnSale(): void {
     this.onSaleFilter.update((value) => !value);
-    this.page.set(1);
+    this.currentPage.set(1);
     this.load();
   }
 
@@ -325,8 +328,7 @@ export class ProductListPage {
   }
 
   protected goToPage(page: number): void {
-    this.page.set(page);
-    this.load();
+    this.navigate({ page });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -349,7 +351,7 @@ export class ProductListPage {
     this.loading.set(true);
     this.shop
       .list({
-        page: this.page(),
+        page: this.currentPage(),
         limit: 24,
         category: this.selectedCategory() || undefined,
         brand: this.selectedBrand() || undefined,

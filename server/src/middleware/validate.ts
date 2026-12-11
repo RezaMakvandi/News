@@ -37,6 +37,50 @@ export const isNonEmpty: Validator =
       ? null
       : "این فیلد الزامی است";
 
+/** Accepts a number (or numeric string) within the given inclusive range. */
+export const numberInRange =
+  (
+    min: number,
+    max: number,
+    label = "مقدار",
+  ): Validator =>
+  (
+    value,
+  ) => {
+    if (
+      value ===
+        undefined ||
+      value ===
+        null ||
+      (typeof value ===
+        "string" &&
+        value.trim()
+          .length ===
+          0)
+    ) {
+      return `${label} الزامی است`;
+    }
+    const numeric =
+      typeof value ===
+      "number"
+        ? value
+        : typeof value ===
+            "string"
+          ? Number(
+              value,
+            )
+          : NaN;
+    return Number.isInteger(
+      numeric,
+    ) &&
+      numeric >=
+        min &&
+      numeric <=
+        max
+      ? null
+      : `${label} باید عددی بین ${min.toLocaleString("fa-IR")} تا ${max.toLocaleString("fa-IR")} باشد`;
+  };
+
 export const minLength =
 
     (
@@ -106,6 +150,31 @@ export const isIn =
         : `${label} نامعتبر است`;
 
 /**
+ * Persian labels for body fields, used to make generic validator messages
+ * (e.g. «این فیلد الزامی است») name the offending field.
+ */
+const fieldLabels: Record<string, string> = {
+  name: "نام",
+  title: "عنوان",
+  content: "متن",
+  email: "ایمیل",
+  password: "رمز عبور",
+  currentPassword: "رمز عبور فعلی",
+  newPassword: "رمز عبور جدید",
+  role: "سطح دسترسی",
+  adminReply: "پاسخ مدیر",
+  price: "قیمت",
+  code: "کد",
+  rating: "امتیاز",
+  comment: "متن نظر",
+  productId: "شناسه محصول",
+  reason: "دلیل",
+  subject: "موضوع",
+  body: "متن پیام",
+  type: "نوع",
+};
+
+/**
  * Validates `req.body` against a map of field → validators.
  * Responds with 422 and per-field messages when something is off.
  */
@@ -154,10 +223,18 @@ export const validateBody =
           if (
             message
           ) {
+            const label =
+              fieldLabels[
+                field
+              ];
             errors[
               field
-            ] =
-              message;
+            ] = label
+              ? message.replace(
+                  "این فیلد",
+                  label,
+                )
+              : message;
             break;
           }
         }
@@ -194,7 +271,10 @@ export const rejectMarkup =
       /<script|javascript:|onerror=/i.test(
         value,
       )
-        ? "ارسال کد در این فیلد مجاز نیست"
+        ? `ارسال کد در ${
+            fields[0] ??
+            "این فیلد"
+          } مجاز نیست`
         : null;
 
 export const errorHandler =
