@@ -31,6 +31,9 @@ type ProductLike = ProductCard;
         @if (product().isNewArrival) {
           <span class="thumb-badge is-new">جدید</span>
         }
+        @if (product().isAmazing) {
+          <span class="thumb-badge is-amazing">شگفت انگیز</span>
+        }
         @if (product().stock === 0) {
           <span class="thumb-out">ناموجود</span>
         }
@@ -66,14 +69,7 @@ type ProductLike = ProductCard;
           <span class="price-final">{{ final() | faNumber }} تومان</span>
         </div>
 
-        @if (product().stock > 0) {
-          <button type="button" class="btn btn-primary btn-sm add-btn" (click)="onAdd($event)">
-            <app-icon name="cart" [size]="15" />
-            افزودن به سبد
-          </button>
-        } @else {
-          <button type="button" class="btn btn-soft btn-sm add-btn" disabled>ناموجود</button>
-        }
+
       </div>
     </article>
   `,

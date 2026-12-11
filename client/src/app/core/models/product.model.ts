@@ -57,6 +57,7 @@ export interface Product {
   specs: ProductSpec[];
   status: ProductStatus;
   isFeatured: boolean;
+  isAmazing: boolean;
   isNewArrival: boolean;
   warranty?: string;
   shippingNote?: string;
@@ -86,6 +87,7 @@ export interface ProductCard {
   ratingCount: number;
   soldCount: number;
   isFeatured?: boolean;
+  isAmazing?: boolean;
   isNewArrival?: boolean;
   finalPrice?: number;
   effectiveDiscount?: number;
@@ -110,6 +112,7 @@ export interface ProductFacets {
 
 export interface FeaturedProducts {
   featured: ProductCard[];
+  amazing: ProductCard[];
   latest: ProductCard[];
   bestSellers: ProductCard[];
   onSale: ProductCard[];
@@ -125,6 +128,7 @@ export interface ProductQuery {
   maxPrice?: number;
   inStock?: boolean;
   featured?: boolean;
+  amazing?: boolean;
   onSale?: boolean;
   rating?: number;
   sort?: string;
@@ -149,6 +153,7 @@ export interface ProductPayload {
   specs?: ProductSpec[];
   status?: ProductStatus;
   isFeatured?: boolean;
+  isAmazing?: boolean;
   isNewArrival?: boolean;
   warranty?: string;
   shippingNote?: string;

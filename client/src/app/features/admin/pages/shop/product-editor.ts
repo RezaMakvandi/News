@@ -108,15 +108,19 @@ import { finalPrice } from '../../../../core/utils/shop';
               <div class="grid grid-2" style="gap:var(--space-4)">
                 <div class="field">
                   <label class="label">قیمت (تومان) <span class="req">*</span></label>
-                  <input class="input" type="number" [(ngModel)]="form.price" name="price" />
+                  <input class="input" type="number" min="0" [ngModel]="form.price" (ngModelChange)="form.price = +$event || 0; onPriceChange()" name="price" />
                 </div>
                 <div class="field">
-                  <label class="label">قیمت با تخفیف (تومان)</label>
+                  <label class="label">مبلغ تخفیف (تومان)</label>
                   <input
                     class="input"
                     type="number"
-                    [(ngModel)]="form.salePrice"
-                    name="salePrice"
+                    min="0"
+                    [max]="form.price"
+                    [ngModel]="discountAmount"
+                    (ngModelChange)="discountAmount = +$event || 0"
+                    (keydown)="preventExceed($event, form.price)"
+                    name="discountAmount"
                   />
                 </div>
                 <div class="field">
@@ -124,7 +128,11 @@ import { finalPrice } from '../../../../core/utils/shop';
                   <input
                     class="input"
                     type="number"
-                    [(ngModel)]="form.discountPercent"
+                    [ngModel]="form.discountPercent"
+                    (ngModelChange)="form.discountPercent = +$event || 0; onDiscountChange()"
+                    (keydown)="preventExceed($event, 100)"
+                    min="0"
+                    max="100"
                     name="discount"
                   />
                 </div>
@@ -291,9 +299,9 @@ import { finalPrice } from '../../../../core/utils/shop';
                 </select>
               </div>
               <label class="switch" style="margin-bottom:var(--space-3)">
-                <input type="checkbox" [(ngModel)]="form.isFeatured" name="isFeatured" />
+                <input type="checkbox" [(ngModel)]="form.isAmazing" name="isAmazing" />
                 <span class="track"></span>
-                نمایش بهعنوان پیشنهاد ویژه
+                نمایش بهعنوان شگفت انگیز
               </label>
               <label class="switch">
                 <input type="checkbox" [(ngModel)]="form.isNewArrival" name="isNewArrival" />
@@ -515,14 +523,91 @@ export class ProductEditorPage {
     });
   }
 
-  protected readonly finalPriceValue = computed(() => {
+  protected finalPriceValue(): number {
     const price = this.form.price || 0;
+    const amount = this.discountAmount;
+    if (amount > 0 && amount < price) return price - amount;
     const salePrice = this.form.salePrice || 0;
-    const discount = this.form.discountPercent || 0;
     if (salePrice > 0 && salePrice < price) return salePrice;
+    const discount = this.form.discountPercent || 0;
     if (discount > 0) return Math.round(price * (1 - discount / 100));
     return price;
-  });
+  }
+
+  protected get discountAmount(): number {
+    const price = this.form.price || 0;
+    const salePrice = this.form.salePrice || 0;
+    if (salePrice > 0 && salePrice < price) return price - salePrice;
+    const discount = this.form.discountPercent || 0;
+    if (discount > 0 && price > 0) return Math.round(price * (discount / 100));
+    return 0;
+  }
+
+  protected set discountAmount(value: number) {
+    if (!Number.isFinite(value) || value < 0) value = 0;
+    const price = this.form.price || 0;
+    if (price <= 0) {
+      this.form.salePrice = 0;
+      this.form.discountPercent = 0;
+      return;
+    }
+    if (value > price) value = price;
+    this.form.salePrice = Math.round(price - value);
+    this.form.discountPercent = Number(((value / price) * 100).toFixed(2));
+  }
+
+  protected onPriceChange(): void {
+    if (this.form.price < 0) this.form.price = 0;
+    const price = this.form.price || 0;
+    if (price <= 0) {
+      this.form.salePrice = 0;
+      this.form.discountPercent = 0;
+      return;
+    }
+    if (this.form.discountPercent > 0) {
+      this.form.discountPercent = Math.min(100, Math.max(0, this.form.discountPercent));
+      this.form.salePrice = Math.round(price * (1 - this.form.discountPercent / 100));
+    } else {
+      const salePrice = this.form.salePrice || 0;
+      if (salePrice > 0 && salePrice < price) {
+        this.form.discountPercent = Number(((1 - salePrice / price) * 100).toFixed(2));
+      } else if (salePrice >= price) {
+        this.form.salePrice = 0;
+        this.form.discountPercent = 0;
+      }
+    }
+  }
+
+  protected preventExceed(event: KeyboardEvent, max: number): void {
+    const input = event.target as HTMLInputElement | null;
+    if (!input) return;
+    const key = event.key;
+    if (key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!/[0-9.]/.test(key)) return;
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+    const next = input.value.slice(0, start) + key + input.value.slice(end);
+    if (next !== '' && Number(next) > max) {
+      event.preventDefault();
+    }
+  }
+
+  protected onDiscountChange(): void {
+    if (this.form.discountPercent < 0) this.form.discountPercent = 0;
+    if (this.form.discountPercent > 100) this.form.discountPercent = 100;
+    const price = this.form.price || 0;
+    const discount = this.form.discountPercent || 0;
+    if (price <= 0) {
+      this.form.salePrice = 0;
+      this.form.discountPercent = 0;
+      return;
+    }
+    if (discount <= 0) {
+      this.form.salePrice = 0;
+      return;
+    }
+    this.form.salePrice = Math.round(price * (1 - discount / 100));
+  }
 
   protected addSpec(): void {
     this.form.specs.push({ group: 'عمومی', name: '', value: '' });
@@ -667,7 +752,7 @@ function emptyForm(): {
   variants: ProductVariant[];
   specs: ProductSpec[];
   status: string;
-  isFeatured: boolean;
+  isAmazing: boolean;
   isNewArrival: boolean;
   warranty: string;
   shippingNote: string;
@@ -690,7 +775,7 @@ function emptyForm(): {
     variants: [],
     specs: [],
     status: 'draft',
-    isFeatured: false,
+    isAmazing: false,
     isNewArrival: false,
     warranty: '',
     shippingNote: '',
@@ -718,7 +803,7 @@ type ProductWithRefs = {
   variants?: ProductVariant[];
   specs?: ProductSpec[];
   status?: string;
-  isFeatured?: boolean;
+  isAmazing?: boolean;
   isNewArrival?: boolean;
   warranty?: string;
   shippingNote?: string;
@@ -748,7 +833,7 @@ function toForm(product: ProductWithRefs): ProductForm {
     variants: product.variants ?? [],
     specs: product.specs ?? [],
     status: (product.status as ProductForm['status']) ?? 'draft',
-    isFeatured: Boolean(product.isFeatured),
+    isAmazing: Boolean(product.isAmazing),
     isNewArrival: Boolean(product.isNewArrival),
     warranty: product.warranty ?? '',
     shippingNote: product.shippingNote ?? '',

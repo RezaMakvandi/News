@@ -237,7 +237,7 @@ import type { ProductCategory } from '../../../../core/models/product.model';
                           </div>
                         }
 
-                        @if (section.type === 'products') {
+                        @if (section.type === 'products' || section.type === 'amazing_offers' || section.type === 'amazing_products' || section.type === 'amazing' || section.type === 'special_offers') {
                           <div class="form-grid">
                             <div class="field">
                               <label class="label">ترتیب نمایش</label>
@@ -290,6 +290,18 @@ import type { ProductCategory } from '../../../../core/models/product.model';
                               <span class="track"></span>
                             </label>
                             <span class="text-sm">فقط کالاهای پیشنهاد ویژه</span>
+                          </div>
+                          <div class="row">
+                            <label class="switch">
+                              <input
+                                type="checkbox"
+                                [ngModel]="section.amazing"
+                                (ngModelChange)="setProp(section, 'amazing', $event)"
+                                [ngModelOptions]="{ standalone: true }"
+                              />
+                              <span class="track"></span>
+                            </label>
+                            <span class="text-sm">فقط کالاهای شگفت انگیز</span>
                           </div>
                         }
 
@@ -650,7 +662,7 @@ export class ShopHomeLayoutPage {
   private readonly toast = inject(ToastService);
   private readonly seo = inject(SeoService);
 
-  protected readonly defs = HOME_SECTION_DEFS.filter((def) => ['image_slider', 'shop_banner', 'product_categories', 'products'].includes(def.type));
+  protected readonly defs = HOME_SECTION_DEFS.filter((def) => ['image_slider', 'shop_banner', 'product_categories', 'products', 'amazing_offers'].includes(def.type));
   protected readonly columns: HomeSectionCols[] = [1, 2, 3, 4];
   protected readonly widthOptions = HOME_WIDTH_OPTIONS;
   protected readonly productSorts = [
@@ -755,6 +767,10 @@ export class ShopHomeLayoutPage {
       'tag_articles',
       'popular_articles',
       'products',
+      'amazing_offers',
+      'amazing_products',
+      'amazing',
+      'special_offers',
       'product_categories',
     ].includes(type);
   }

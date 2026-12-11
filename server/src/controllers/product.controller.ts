@@ -29,7 +29,7 @@ const BRAND_FIELDS =
 const CATEGORY_FIELDS =
   "name slug color icon";
 const LIST_FIELDS =
-  "name slug summary cover price salePrice discountPercent stock rating ratingCount soldCount isFeatured isNewArrival brand category createdAt finalPrice effectiveDiscount";
+  "name slug summary cover price salePrice discountPercent stock rating ratingCount soldCount isFeatured isAmazing isNewArrival brand category createdAt finalPrice effectiveDiscount";
 
 const PRODUCT_SORTS: Record<
   string,
@@ -163,6 +163,7 @@ const buildPublicFilter =
       maxPrice,
       inStock,
       featured,
+      amazing,
       brand,
       onSale,
       rating,
@@ -239,6 +240,15 @@ const buildPublicFilter =
       "true"
     )
       filter.isFeatured = true;
+    if (
+      amazing ===
+      "true" ||
+      query.special ===
+      "true" ||
+      query.specialOffer ===
+      "true"
+    )
+      filter.isAmazing = true;
     if (
       onSale ===
       "true"
@@ -604,6 +614,7 @@ export const featured =
         };
       const [
         featuredItems,
+        amazingItems,
         latest,
         bestSellers,
         onSale,
@@ -624,6 +635,30 @@ export const featured =
               )
               .limit(
                 8,
+              )
+              .populate(
+                "brand",
+                BRAND_FIELDS,
+              )
+              .lean(
+                {
+                  virtuals: true,
+                },
+              ),
+            Product.find(
+              {
+                ...base,
+                isAmazing: true,
+              },
+            )
+              .sort(
+                {
+                  createdAt:
+                    -1,
+                },
+              )
+              .limit(
+                10,
               )
               .populate(
                 "brand",
@@ -711,6 +746,8 @@ export const featured =
         {
           featured:
             featuredItems,
+          amazing:
+            amazingItems,
           latest,
           bestSellers,
           onSale,
@@ -1490,6 +1527,7 @@ export const update =
           "specs",
           "status",
           "isFeatured",
+          "isAmazing",
           "isNewArrival",
           "warranty",
           "shippingNote",

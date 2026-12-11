@@ -218,6 +218,7 @@ export class ProductListPage {
   readonly q = input('');
   readonly sort = input('newest');
   readonly onSale = input<string | boolean>('');
+  readonly amazing = input<string | boolean>('');
   readonly page = input('1');
 
   private readonly shop = inject(ShopService);
@@ -238,6 +239,7 @@ export class ProductListPage {
   protected readonly selectedBrand = signal('');
   protected readonly inStock = signal(false);
   protected readonly onSaleFilter = signal(false);
+  protected readonly amazingFilter = signal(false);
   protected readonly sortValue = signal('newest');
 
   protected searchTerm = '';
@@ -271,6 +273,7 @@ export class ProductListPage {
       this.searchTerm = this.q() || '';
       this.sortValue.set(this.sort() || 'newest');
       this.onSaleFilter.set(this.onSale() === true || this.onSale() === 'true');
+      this.amazingFilter.set(this.amazing() === true || this.amazing() === 'true');
       const requestedPage = Number(this.page() || '1') || 1;
       this.currentPage.set(requestedPage > 0 ? requestedPage : 1);
       untracked(() => this.load());
@@ -281,6 +284,7 @@ export class ProductListPage {
     const category = this.categories().find((item) => item.slug === this.selectedCategory());
     if (category) return category.name;
     if (this.searchTerm) return `جستجو: ${this.searchTerm}`;
+    if (this.amazingFilter()) return 'پیشنهادات شگفت انگیز';
     return 'همه محصولات';
   }
 
@@ -324,6 +328,7 @@ export class ProductListPage {
     this.maxPrice = null;
     this.inStock.set(false);
     this.onSaleFilter.set(false);
+    this.amazingFilter.set(false);
     void this.router.navigate(['/shop/products']);
   }
 
@@ -359,6 +364,7 @@ export class ProductListPage {
         sort: this.sortValue(),
         inStock: this.inStock() || undefined,
         onSale: this.onSaleFilter() || undefined,
+        amazing: this.amazingFilter() || undefined,
         minPrice: this.minPrice ?? undefined,
         maxPrice: this.maxPrice ?? undefined,
       })

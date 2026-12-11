@@ -57,6 +57,7 @@ export interface IProduct extends Document<Types.ObjectId> {
   specs: IProductSpec[];
   status: ProductStatus;
   isFeatured: boolean;
+  isAmazing: boolean;
   isNewArrival: boolean;
   warranty?: string;
   /** Free-form shipping note, e.g. «ارسال از ۲ روز کاری آینده». */
@@ -258,6 +259,12 @@ const productSchema =
           index: true,
         },
       isFeatured:
+        {
+          type: Boolean,
+          default: false,
+          index: true,
+        },
+      isAmazing:
         {
           type: Boolean,
           default: false,

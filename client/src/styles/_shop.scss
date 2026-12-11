@@ -86,6 +86,10 @@
       background: var(--success);
       top: 40px;
     }
+    &.is-amazing {
+      background: var(--accent);
+      top: 70px;
+    }
   }
 
   .thumb-out {
@@ -919,3 +923,82 @@
   display: grid;
   place-items: center;
 }
+
+.amazing-box {
+  background: linear-gradient(180deg, #fff1f2 0%, #ffffff 100%);
+  border: 1px solid #ef4056;
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: 0 8px 24px rgba(239, 64, 86, 0.12);
+
+  .shop-section-head h2,
+  .section-title {
+    color: #ef4056;
+  }
+
+  .product-grid.amazing-scroll,
+  .home-grid.amazing-scroll {
+    display: flex;
+    gap: var(--space-3);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: var(--space-2);
+  }
+
+  .product-grid.amazing-scroll > *,
+  .home-grid.amazing-scroll > * {
+    flex: 0 0 170px;
+    display: flex;
+    scroll-snap-align: start;
+  }
+
+  .product-grid.amazing-scroll .product-card,
+  .home-grid.amazing-scroll .product-card {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .product-card {
+    border-radius: var(--radius-sm);
+  }
+
+  .product-thumb {
+    aspect-ratio: 4 / 3;
+  }
+
+  .product-body {
+    padding: var(--space-2);
+    gap: var(--space-1);
+  }
+
+  .product-name {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    min-height: 2.4rem;
+  }
+
+  .thumb-badge {
+    display: none;
+  }
+
+  .product-rating {
+    display: none;
+  }
+
+  .product-price .price-final {
+    font-size: 0.9rem;
+  }
+
+  .product-price {
+    min-height: 3.4rem;
+  }
+
+  .product-brand {
+    min-height: 1rem;
+  }
+
+  .product-card {
+    min-height: 230px;
+  }
+}
+

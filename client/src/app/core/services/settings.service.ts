@@ -11,6 +11,7 @@ import type {
 } from '../models/settings.model';
 import {
   HOME_LAYOUT_DEFAULT,
+  SHOP_HOME_LAYOUT_DEFAULT,
   normalizeHomeLayout,
   type HomeSection,
 } from '../models/home-layout.model';
@@ -37,7 +38,7 @@ export class SettingsService {
   /** Ordered store (shop) home page blocks, falling back to the built-in default layout. */
   readonly shopHomeLayout = computed<HomeSection[]>(() => {
     const configured = normalizeHomeLayout(this.settingsSignal()['shopHomeLayout']);
-    return configured.length ? configured : HOME_LAYOUT_DEFAULT;
+    return configured.length ? configured : SHOP_HOME_LAYOUT_DEFAULT;
   });
 
   /** Footer layout, links, logo and badges configured in the admin panel. */

@@ -50,7 +50,11 @@ import { FaDatePipe, FaNumberPipe } from '../../../../shared/pipes/format.pipe';
         @for (row of rows(); track $index) {
           <div class="home-row">
             @for (section of row; track section.id) {
-              <section class="home-block" [style.--w]="width(section)">
+              <section
+                class="home-block"
+                [class.amazing-box]="isAmazingSection(section)"
+                [style.--w]="width(section)"
+              >
                 @switch (section.type) {
                   @case ('hero') {
                     @if (hero(); as main) {
@@ -169,7 +173,7 @@ import { FaDatePipe, FaNumberPipe } from '../../../../shared/pipes/format.pipe';
                         [ngTemplateOutlet]="blockHead"
                         [ngTemplateOutletContext]="{ $implicit: section }"
                       />
-                      <div class="home-grid" [style.--cols]="section.columns ?? 4">
+                      <div class="home-grid" [class.amazing-scroll]="isAmazingSection(section)" [style.--cols]="section.columns ?? 4">
                         @for (item of productsFor(section); track item._id) {
                           <app-product-card
                             [product]="item"
@@ -256,7 +260,7 @@ import { FaDatePipe, FaNumberPipe } from '../../../../shared/pipes/format.pipe';
                         [ngTemplateOutlet]="blockHead"
                         [ngTemplateOutletContext]="{ $implicit: section }"
                       />
-                      <div class="home-grid" [style.--cols]="section.columns ?? 4">
+                      <div class="home-grid" [class.amazing-scroll]="isAmazingSection(section)" [style.--cols]="section.columns ?? 4">
                         @for (item of articlesFor(section); track item._id) {
                           <app-article-card [article]="item" />
                         }
@@ -275,7 +279,11 @@ import { FaDatePipe, FaNumberPipe } from '../../../../shared/pipes/format.pipe';
       <div class="section-head">
         <h2 class="section-title">{{ blockTitle(section) }}</h2>
         @if (section.showCta && section.ctaHref) {
-          <a class="text-sm text-accent" [routerLink]="section.ctaHref">
+          <a
+            class="text-sm text-accent"
+            [routerLink]="section.ctaHref"
+            [queryParams]="isAmazingSection(section) ? { amazing: true } : null"
+          >
             {{ section.ctaLabel || 'مشاهده همه' }}
           </a>
         }
@@ -533,6 +541,16 @@ export class HomePage {
     return sectionWidth(section);
   }
 
+  protected isAmazingSection(section: HomeSection): boolean {
+    return (
+      section.type === 'amazing_offers' ||
+      section.type === 'amazing_products' ||
+      section.type === 'amazing' ||
+      section.type === 'special_offers' ||
+      section.amazing === true
+    );
+  }
+
   protected blockTitle(section: HomeSection): string {
     if (section.title?.trim()) return section.title.trim();
     switch (section.type) {
@@ -551,6 +569,11 @@ export class HomePage {
       case 'tag_articles':
         return section.tagSlug ? `#${section.tagSlug}` : 'اخبار برچسب';
       case 'products':
+      case 'amazing_offers':
+      case 'amazing_products':
+      case 'amazing':
+      case 'special_offers':
+        if (section.type === 'amazing_offers' || section.type === 'amazing_products' || section.type === 'amazing' || section.type === 'special_offers' || section.amazing) return 'پیشنهادات شگفت انگیز';
         return (
           this.productCategories().find((c) => c.slug === section.productCategory)?.name ??
           this.productSortLabel(section.sort)
@@ -638,6 +661,10 @@ export class HomePage {
           if (shopOn) track('productCategories', this.clampLimit(section.limit, 8));
           break;
         case 'products':
+        case 'amazing_offers':
+        case 'amazing_products':
+        case 'amazing':
+        case 'special_offers':
           if (shopOn) track(this.productKey(section), limit);
           break;
       }
@@ -710,13 +737,14 @@ export class HomePage {
     }
 
     if (key.startsWith('prod|')) {
-      const [, category, sort, sale, featured] = key.split('|');
+      const [, category, sort, sale, featured, amazing] = key.split('|');
       this.shop
         .list({
           category: category === 'all' ? undefined : category,
           sort,
           onSale: sale === 'sale' ? true : undefined,
           featured: featured === 'feat' ? true : undefined,
+          amazing: amazing === 'amazing' ? true : undefined,
           limit,
         })
         .subscribe({
@@ -743,6 +771,7 @@ export class HomePage {
       section.sort || 'newest',
       section.onSale ? 'sale' : '',
       section.featured ? 'feat' : '',
+      section.type === 'amazing_offers' || section.type === 'amazing_products' || section.type === 'amazing' || section.type === 'special_offers' || section.amazing ? 'amazing' : '',
     ].join('|');
   }
 

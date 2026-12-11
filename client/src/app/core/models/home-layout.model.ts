@@ -25,6 +25,10 @@ export type HomeSectionType =
   | 'popular_articles'
   | 'breaking_articles'
   | 'products'
+  | 'amazing_offers'
+  | 'amazing_products'
+  | 'amazing'
+  | 'special_offers'
   | 'product_categories'
   | 'tags_cloud'
   | 'shop_banner'
@@ -34,6 +38,14 @@ export type HomeSectionType =
   | 'slider';
 
 export type HomeSectionCols = 1 | 2 | 3 | 4;
+
+const aliasToCanonical: Record<string, HomeSectionType> = {
+  amazing: 'amazing_offers',
+  amazing_products: 'amazing_offers',
+  amazingOffers: 'amazing_offers',
+  special_offers: 'amazing_offers',
+  specials: 'amazing_offers',
+};
 
 export interface HomeSection {
   /** Stable id so drag & drop can track the block. */
@@ -67,6 +79,8 @@ export interface HomeSection {
   onSale?: boolean;
   /** Only featured products (for `products`). */
   featured?: boolean;
+  /** Only amazing products (for `products`). */
+  amazing?: boolean;
   /** Show a "view all" link in the block header. */
   showCta?: boolean;
   ctaLabel?: string;
@@ -201,6 +215,22 @@ export const HOME_SECTION_DEFS: HomeSectionDef[] = [
       showCta: true,
       ctaLabel: 'مشاهده فروشگاه',
       ctaHref: '/shop/products',
+    },
+  },
+  {
+    type: 'amazing_offers',
+    label: 'پیشنهادات شگفت انگیز',
+    icon: 'star',
+    description: 'نمایش کالاهایی که بهعنوان شگفت انگیز تعریف شدهاند.',
+    defaults: {
+      title: 'پیشنهادات شگفت انگیز',
+      limit: 10,
+      columns: 4,
+      amazing: true,
+      sort: 'newest',
+      showCta: true,
+      ctaLabel: 'مشاهده همه',
+      ctaHref: '/shop/products?amazing=true',
     },
   },
   {
@@ -347,7 +377,8 @@ export function layoutRows(sections: HomeSection[]): HomeSection[][] {
 }
 
 export function sectionMeta(type: HomeSectionType): HomeSectionDef {
-  return HOME_SECTION_DEF_MAP[type] ?? HOME_SECTION_DEFS[0];
+  const resolved = (aliasToCanonical[type] ?? type) as HomeSectionType;
+  return HOME_SECTION_DEF_MAP[resolved] ?? HOME_SECTION_DEF_MAP[type] ?? HOME_SECTION_DEFS[0];
 }
 
 /** Creates a new section instance with defaults applied. */
@@ -371,6 +402,11 @@ export function normalizeHomeLayout(value: unknown): HomeSection[] {
         ticker: 'breaking_ticker',
         news_ticker: 'breaking_ticker',
         breakingTicker: 'breaking_ticker',
+        amazing: 'amazing_offers',
+        amazing_products: 'amazing_offers',
+        amazingOffers: 'amazing_offers',
+        special_offers: 'amazing_offers',
+        specials: 'amazing_offers',
       };
       const type = (aliasMap[rawType] ?? rawType) as HomeSectionType;
       const def = HOME_SECTION_DEF_MAP[type];
@@ -420,6 +456,20 @@ export const SHOP_HOME_LAYOUT_DEFAULT: HomeSection[] = [
     showCta: true,
     ctaLabel: 'مشاهده همه',
     ctaHref: '/shop/products',
+  },
+  {
+    id: 'amazing_products',
+    type: 'products',
+    enabled: true,
+    width: 12,
+    title: 'پیشنهادات شگفت انگیز',
+    limit: 10,
+    columns: 4,
+    amazing: true,
+    sort: 'newest',
+    showCta: true,
+    ctaLabel: 'مشاهده همه',
+    ctaHref: '/shop/products?amazing=true',
   },
   {
     id: 'sale_products',

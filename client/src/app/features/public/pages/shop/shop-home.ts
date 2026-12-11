@@ -23,7 +23,7 @@ import type { HomeSection } from '../../../../core/models/home-layout.model';
         <app-spinner label="در حال بارگذاری فروشگاه..." />
       } @else {
         @for (section of sections(); track section.id) {
-          @switch (section.type === 'products' ? 'products' : section.type) {
+          @switch (section.type === 'products' || section.type === 'amazing_offers' || section.type === 'amazing_products' || section.type === 'amazing' || section.type === 'special_offers' ? 'products' : section.type) {
             @case ('image_slider') {
               @if (section.slides?.length) {
                 <section style="margin-bottom: var(--space-6)">
@@ -90,14 +90,21 @@ import type { HomeSection } from '../../../../core/models/home-layout.model';
             }
             @case ('products') {
               @if (productsFor(section).length) {
-                <section style="margin-bottom: var(--space-6)">
+                <section
+                  style="margin-bottom: var(--space-6)"
+                  [class.amazing-box]="isAmazingSection(section)"
+                >
                   <div class="shop-section-head">
                     <h2>{{ section.title || productTitle(section) }}</h2>
                     @if (section.showCta && section.ctaHref) {
-                      <a [routerLink]="section.ctaHref">{{ section.ctaLabel || 'مشاهده همه' }}</a>
+                      <a
+                        [routerLink]="section.ctaHref"
+                        [queryParams]="isAmazingSection(section) ? { amazing: true } : null"
+                        >{{ section.ctaLabel || 'مشاهده همه' }}</a
+                      >
                     }
                   </div>
-                  <div class="product-grid">
+                  <div class="product-grid" [class.amazing-scroll]="isAmazingSection(section)">
                     @for (product of productsFor(section); track product._id) {
                       <app-product-card [product]="product" (wishlistToggled)="toggleWishlist($event)" />
                     }
@@ -154,7 +161,8 @@ export class ShopHomePage {
     const data = this.data();
     if (!data) return [];
     let items: any[] = [];
-    if (section.onSale) items = data.onSale ?? [];
+    if (section.type === 'amazing_offers' || section.type === 'amazing_products' || section.type === 'amazing' || section.type === 'special_offers' || section.amazing) items = data.amazing ?? [];
+    else if (section.onSale) items = data.onSale ?? [];
     else if (section.featured) items = data.featured ?? [];
     else if (section.sort === 'popular') items = data.bestSellers ?? [];
     else items = data.latest ?? [];
@@ -167,7 +175,18 @@ export class ShopHomePage {
     return this.categories().slice(0, limit);
   }
 
+  protected isAmazingSection(section: HomeSection): boolean {
+    return (
+      section.type === 'amazing_offers' ||
+      section.type === 'amazing_products' ||
+      section.type === 'amazing' ||
+      section.type === 'special_offers' ||
+      section.amazing === true
+    );
+  }
+
   protected productTitle(section: HomeSection): string {
+    if (section.type === 'amazing_offers' || section.type === 'amazing_products' || section.type === 'amazing' || section.type === 'special_offers' || section.amazing) return 'پیشنهادات شگفت انگیز';
     if (section.sort === 'popular') return 'پرفروشترینها';
     if (section.onSale) return 'تخفیفدارها';
     if (section.featured) return 'پیشنهاد ویژه';
