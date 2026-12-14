@@ -105,7 +105,12 @@ export async function connectDatabase(): Promise<void> {
 
   const { uri, usingMemory } = await resolveMongoUri();
 
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 20000 });
+  await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: 20000,
+    // In production, indexes are created explicitly by `npm run db:migrate`
+    // so a schema change cannot silently modify a customer database at boot.
+    autoIndex: !env.isProd,
+  });
 
   logger.success(
     `MongoDB connected (${usingMemory ? 'local dev instance' : 'external'}) → ${uri.replace(/\/\/.*@/, '//***@')}`,

@@ -12,6 +12,10 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "seed": "tsx src/scripts/seed.ts",
     "seed:reset": "tsx src/scripts/seed.ts --reset",
+    "db:setup": "tsx src/scripts/setup.ts",
+    "db:migrate": "tsx src/scripts/migrate.ts",
+    "db:setup:prod": "node dist/scripts/setup.js",
+    "db:migrate:prod": "node dist/scripts/migrate.js",
     "migrate:media": "tsx src/scripts/migrate-media-to-db.ts"
   },
   "dependencies": {

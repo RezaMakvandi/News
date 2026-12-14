@@ -80,6 +80,27 @@ export const env =
         .env
         .JWT_EXPIRES_IN ??
       "7d",
+    bootstrapAdminName:
+      (
+        process
+          .env
+          .BOOTSTRAP_ADMIN_NAME ??
+        "مدیر سایت"
+      ).trim(),
+    bootstrapAdminEmail:
+      (
+        process
+          .env
+          .BOOTSTRAP_ADMIN_EMAIL ??
+        ""
+      )
+        .trim()
+        .toLowerCase(),
+    bootstrapAdminPassword:
+      process
+        .env
+        .BOOTSTRAP_ADMIN_PASSWORD ??
+      "",
     corsOrigins:
       (
         process

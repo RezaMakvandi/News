@@ -3,7 +3,17 @@ import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { env } from './config/env.js';
 import { logger } from './utils/logger.js';
 
+/** Fails fast instead of running a production site with development secrets. */
+const assertProductionConfig = () => {
+  if (!env.isProd) return;
+
+  if (env.jwtSecret === 'dev-secret-zoomit-clone' || env.jwtSecret.length < 32) {
+    throw new Error('JWT_SECRET must be a random value of at least 32 characters in production.');
+  }
+};
+
 const bootstrap = async () => {
+  assertProductionConfig();
   await connectDatabase();
 
   const app = createApp();

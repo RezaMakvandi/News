@@ -16,6 +16,7 @@ import { Product } from "../models/Product.js";
 import { ProductCategory } from "../models/ProductCategory.js";
 import { Coupon } from "../models/Coupon.js";
 import { logger } from "../utils/logger.js";
+import { env } from "../config/env.js";
 import { slugify } from "../utils/helpers.js";
 import {
   articles as articleSeeds,
@@ -32,6 +33,18 @@ import {
   shopProducts,
   productCategories,
 } from "./shopSeedData.js";
+
+if (
+  env.isProd &&
+  !process.argv.includes(
+    "--force",
+  )
+) {
+  logger.error(
+    "Refusing to run the demo seed in production. Use `npm run db:setup:prod` for a clean site, or pass --force for a demo database.",
+  );
+  process.exit(1);
+}
 
 const reset =
   process.argv.includes(
