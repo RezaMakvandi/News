@@ -28,6 +28,7 @@ import {
   isNonEmpty,
   maxLength,
   minLength,
+  numberInRange,
   validateBody,
 } from "../middleware/validate.js";
 
@@ -570,7 +571,11 @@ router.post(
       ],
       price:
         [
-          isNonEmpty,
+          numberInRange(
+            0,
+            1_000_000_000_000,
+            "قیمت",
+          ),
         ],
     },
   ),
