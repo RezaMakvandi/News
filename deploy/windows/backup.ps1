@@ -30,11 +30,19 @@ function Find-MongoTool {
   $command = Get-Command $Name -ErrorAction SilentlyContinue
   if ($null -ne $command) { return $command.Source }
 
-  $found = Get-ChildItem -Path "C:\Program Files\MongoDB\Server" -Filter "$Name.exe" `
-    -Recurse -ErrorAction SilentlyContinue |
-    Sort-Object FullName -Descending |
-    Select-Object -First 1
-  if ($null -ne $found) { return $found.FullName }
+  $roots = @(
+    "C:\Program Files\MongoDB\Server",
+    "C:\Program Files\MongoDB\Tools",
+    "C:\ProgramData\NewsPortal\tools"
+  )
+  foreach ($root in $roots) {
+    if (-not (Test-Path $root)) { continue }
+    $found = Get-ChildItem -Path $root -Filter "$Name.exe" `
+      -Recurse -ErrorAction SilentlyContinue |
+      Sort-Object FullName -Descending |
+      Select-Object -First 1
+    if ($null -ne $found) { return $found.FullName }
+  }
 
   throw "$Name.exe was not found. Install MongoDB Database Tools or pass -MongoToolsDir."
 }

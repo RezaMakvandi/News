@@ -83,6 +83,9 @@ The installer cannot download prerequisites. Install these manually first:
   - Do not enable authentication manually; the installer handles it.
 - **NSSM** — <https://nssm.cc/download>
   - Place `nssm.exe` somewhere on `PATH`, for example `C:\ProgramData\chocolatey\bin`.
+- **MongoDB Database Tools** — <https://www.mongodb.com/try/download/database-tools>
+  - Needed for automatic database backups and updates.
+  - The updater downloads them automatically when internet is available.
 
 Then run `setup.bat` again. It detects the installed components.
 
@@ -118,19 +121,65 @@ Enter at the URI prompt and let the installer create/reset the `news_app` user.
 
 The service starts automatically after a reboot and depends on MongoDB.
 
-## 6. Updating the application
+## 6. Updating an existing installation
+
+Do **not** use `setup.bat` for updates. Use `update.bat` from the new release.
 
 1. Build or obtain the new release zip.
-2. Extract it to a temporary folder.
-3. Run `setup.bat` and choose the same install folder.
-4. The installer preserves:
-   - `api\.env`
-   - `api\uploads`
-   - `api\logs`
+2. Copy it to the server and extract it to a temporary folder, for example:
 
-It replaces the application files, runs pending migrations and restarts
-`NewsApi`. The panel admin password is reset to the value in
-`CREDENTIALS.txt`; change it afterwards if needed.
+   ```text
+   C:\NewsPortal-update
+   ```
+
+3. Run:
+
+   ```text
+   update.bat
+   ```
+
+   Right-click → **Run as administrator**. It self-elevates.
+
+4. Choose the install folder of the running site, then type `UPDATE` to confirm.
+
+The updater automatically:
+
+1. backs up the database and uploads;
+2. backs up the current application code;
+3. stops `NewsApi`;
+4. copies the new `api` and `client` files;
+5. runs pending database migrations and adds new default settings;
+6. starts `NewsApi`;
+7. checks `/api/health`.
+
+It preserves:
+
+- `api\.env`
+- `api\uploads`
+- `api\logs`
+- `CREDENTIALS.txt`
+
+It does **not** reset the panel admin password.
+
+If the update fails, the service remains stopped and the script prints the
+backup paths and rollback steps. Keep the backups until the new version is
+verified.
+
+### Database changes
+
+When you change the database structure:
+
+1. Add a new migration in `server/src/migrations/`, for example
+   `002-add-user-phone.ts`.
+2. Never edit a migration that was already applied on the customer server.
+3. Test it against a copy of the production database.
+4. Build the release and run `update.bat` on the server.
+
+The updater runs migrations automatically. API-only and client-only changes use
+the same update process. Expect a short downtime while the service is stopped.
+
+If the new version needs new `.env` values, edit `api\.env` before or after the
+update; the updater does not overwrite it.
 
 ## 7. HTTPS / a real domain
 
@@ -172,6 +221,10 @@ The release includes:
 C:\NewsPortal\deploy\backup.ps1
 C:\NewsPortal\deploy\restore.ps1
 ```
+
+`update.bat` also creates a backup automatically before every update. If
+`mongodump` is missing, the updater downloads MongoDB Database Tools to
+`C:\ProgramData\NewsPortal\tools` (internet required).
 
 Run:
 

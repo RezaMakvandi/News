@@ -58,6 +58,10 @@ Administrator. It installs Node.js, MongoDB and NSSM when needed, creates the
 database and users, generates secrets, installs the `NewsApi` service, and
 prints the site URL.
 
+For later releases, extract the new zip and run `update.bat`. It backs up the
+database and current code, preserves `.env` and uploads, runs migrations and
+restarts the service without resetting the admin password.
+
 See [INSTALL.md](INSTALL.md) for the step-by-step instructions.
 
 ### Advanced path (IIS on 80/443)

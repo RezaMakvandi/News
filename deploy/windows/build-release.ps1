@@ -91,6 +91,7 @@ if (-not (Test-Path $clientIndex)) { throw "Client build output not found: $clie
 #     deploy/
 #       backup.ps1, restore.ps1
 #     setup.bat, setup.ps1                  one-click installer
+#     update.bat, update.ps1                one-click updater
 #     INSTALL.md, DEPLOYMENT.md
 #     VERSION.txt
 # ---------------------------------------------------------------------------
@@ -137,6 +138,8 @@ Copy-Item -Path (Join-Path $repoRoot "INSTALL.md") -Destination $outDir -Force
 Copy-Item -Path (Join-Path $repoRoot "DEPLOYMENT.md") -Destination $outDir -Force
 Copy-Item -Path (Join-Path $PSScriptRoot "setup.ps1") -Destination $outDir -Force
 Copy-Item -Path (Join-Path $PSScriptRoot "setup.bat") -Destination $outDir -Force
+Copy-Item -Path (Join-Path $PSScriptRoot "update.ps1") -Destination $outDir -Force
+Copy-Item -Path (Join-Path $PSScriptRoot "update.bat") -Destination $outDir -Force
 Copy-Item -Path (Join-Path $PSScriptRoot "backup.ps1") -Destination $deployOut -Force
 Copy-Item -Path (Join-Path $PSScriptRoot "restore.ps1") -Destination $deployOut -Force
 

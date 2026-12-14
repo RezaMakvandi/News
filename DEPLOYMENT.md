@@ -437,6 +437,10 @@ Rules:
 
 ### 11.3 Deploy an update
 
+> For the simple Node installer, run `update.bat` from the new release. It
+> automates the backup, file replacement, migration and service restart. The
+> manual steps below apply to the advanced IIS/manual deployment.
+
 1. **Back up** the production database and uploads.
 2. Put the site in maintenance mode, or stop the `NewsApi` service.
 3. Copy the new `api` files (keep `.env` and `uploads`) and the new `client`
